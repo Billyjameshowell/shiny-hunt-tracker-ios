@@ -1,0 +1,33 @@
+name: ShinyHuntTracker
+options:
+  bundleIdPrefix: com.howell
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+    INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleLightContent
+
+targets:
+  ShinyHuntTracker:
+    type: application
+    platform: iOS
+    sources:
+      - ShinyHuntTracker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.howell.shinyhunttracker
+        INFOPLIST_KEY_CFBundleDisplayName: "Shiny Hunt"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
