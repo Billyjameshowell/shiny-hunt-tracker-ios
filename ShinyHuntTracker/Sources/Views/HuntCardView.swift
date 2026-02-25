@@ -3,7 +3,8 @@ import SwiftUI
 struct HuntCardView: View {
     let hunt: ShinyHunt
     @EnvironmentObject var huntStore: HuntStore
-    
+    @State private var showingDeleteAlert = false
+
     var body: some View {
         VStack(spacing: 12) {
             // Pokemon Sprite
@@ -24,18 +25,18 @@ struct HuntCardView: View {
                 }
             }
             .frame(width: 100, height: 100)
-            
+
             // Pokemon Name
             Text(hunt.pokemonName.capitalized)
                 .font(.title2)
                 .fontWeight(.bold)
                 .foregroundColor(.white)
-            
+
             // Game
             Text(hunt.game)
                 .font(.subheadline)
                 .foregroundColor(.gray)
-            
+
             // Counter
             HStack(spacing: 20) {
                 Button {
@@ -49,13 +50,14 @@ struct HuntCardView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(hunt.huntCount == 0)
-                
+
                 Text(hunt.huntCount.formatted())
                     .font(.system(size: 36, weight: .bold, design: .rounded))
                     .foregroundColor(.yellow)
                     .frame(minWidth: 80)
-                
+
                 Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     Task {
                         await huntStore.incrementCount(for: hunt)
                     }
@@ -66,7 +68,7 @@ struct HuntCardView: View {
                 }
                 .buttonStyle(.plain)
             }
-            
+
             // Complete Button
             Button {
                 Task {
@@ -88,19 +90,27 @@ struct HuntCardView: View {
                     )
             }
             .buttonStyle(.plain)
-            
+
             // Delete Button
             Button(role: .destructive) {
-                Task {
-                    await huntStore.deleteHunt(hunt)
-                }
+                showingDeleteAlert = true
             } label: {
                 Text("Delete")
                     .font(.caption)
                     .foregroundColor(.red.opacity(0.7))
             }
             .buttonStyle(.plain)
-            
+            .alert("Delete Hunt?", isPresented: $showingDeleteAlert) {
+                Button("Delete", role: .destructive) {
+                    Task {
+                        await huntStore.deleteHunt(hunt)
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Remove the hunt for \(hunt.pokemonName.capitalized)? This can't be undone.")
+            }
+
             // Date Started
             Text("Started: \(hunt.dateStarted.formatted(date: .abbreviated, time: .omitted))")
                 .font(.caption2)
@@ -112,7 +122,7 @@ struct HuntCardView: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(
                     LinearGradient(
-                        colors: hunt.completed 
+                        colors: hunt.completed
                             ? [Color(hex: "1a3a2e"), Color(hex: "16213e")]
                             : [Color(hex: "16213e"), Color(hex: "1a1a2e")],
                         startPoint: .topLeading,

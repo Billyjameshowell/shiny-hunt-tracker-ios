@@ -8,24 +8,25 @@ struct AddHuntView: View {
     @State private var selectedPokemon: PokemonSearchResult?
     @State private var selectedGame: PokemonGame?
     @State private var isSearching = false
-    
+    @State private var searchTask: Task<Void, Never>?
+
     var body: some View {
         NavigationStack {
             ZStack {
                 Color(hex: "1a1a2e")
                     .ignoresSafeArea()
-                
+
                 VStack(spacing: 20) {
                     // Search Field
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Search Pokemon")
                             .font(.headline)
                             .foregroundColor(.gray)
-                        
+
                         HStack {
                             Image(systemName: "magnifyingglass")
                                 .foregroundColor(.gray)
-                            
+
                             TextField("e.g., pikachu, charizard", text: $searchText)
                                 .textFieldStyle(.plain)
                                 .foregroundColor(.white)
@@ -41,7 +42,7 @@ struct AddHuntView: View {
                                 .fill(Color(hex: "16213e"))
                         )
                     }
-                    
+
                     // Search Results
                     if !searchResults.isEmpty {
                         ScrollView {
@@ -53,18 +54,18 @@ struct AddHuntView: View {
                                         searchText = ""
                                     } label: {
                                         HStack {
-                                            AsyncImage(url: URL(string: pokemon.sprite)) { image in
+                                            AsyncImage(url: URL(string: pokemon.shinySprite)) { image in
                                                 image.resizable().aspectRatio(contentMode: .fit)
                                             } placeholder: {
                                                 ProgressView()
                                             }
                                             .frame(width: 40, height: 40)
-                                            
+
                                             Text(pokemon.name.capitalized)
                                                 .foregroundColor(.white)
-                                            
+
                                             Spacer()
-                                            
+
                                             if selectedPokemon?.id == pokemon.id {
                                                 Image(systemName: "checkmark.circle.fill")
                                                     .foregroundColor(.yellow)
@@ -73,8 +74,8 @@ struct AddHuntView: View {
                                         .padding()
                                         .background(
                                             RoundedRectangle(cornerRadius: 10)
-                                                .fill(selectedPokemon?.id == pokemon.id 
-                                                      ? Color.yellow.opacity(0.2) 
+                                                .fill(selectedPokemon?.id == pokemon.id
+                                                      ? Color.yellow.opacity(0.2)
                                                       : Color(hex: "16213e"))
                                         )
                                     }
@@ -84,21 +85,21 @@ struct AddHuntView: View {
                         }
                         .frame(maxHeight: 200)
                     }
-                    
+
                     // Selected Pokemon Preview
                     if let pokemon = selectedPokemon {
                         VStack(spacing: 8) {
                             Text("Selected")
                                 .font(.headline)
                                 .foregroundColor(.gray)
-                            
-                            AsyncImage(url: URL(string: pokemon.sprite)) { image in
+
+                            AsyncImage(url: URL(string: pokemon.shinySprite)) { image in
                                 image.resizable().aspectRatio(contentMode: .fit)
                             } placeholder: {
                                 ProgressView()
                             }
                             .frame(width: 80, height: 80)
-                            
+
                             Text(pokemon.name.capitalized)
                                 .font(.title3)
                                 .fontWeight(.bold)
@@ -106,13 +107,13 @@ struct AddHuntView: View {
                         }
                         .padding()
                     }
-                    
+
                     // Game Picker
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Select Game")
                             .font(.headline)
                             .foregroundColor(.gray)
-                        
+
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 10) {
                                 ForEach(PokemonGame.allCases) { game in
@@ -134,9 +135,9 @@ struct AddHuntView: View {
                             }
                         }
                     }
-                    
+
                     Spacer()
-                    
+
                     // Start Hunt Button
                     Button {
                         guard let pokemon = selectedPokemon, let game = selectedGame else { return }
@@ -144,7 +145,7 @@ struct AddHuntView: View {
                             await huntStore.startHunt(
                                 pokemonName: pokemon.name,
                                 game: game.displayName,
-                                spriteURL: pokemon.sprite
+                                spriteURL: pokemon.shinySprite
                             )
                             dismiss()
                         }
@@ -184,17 +185,21 @@ struct AddHuntView: View {
         }
         .preferredColorScheme(.dark)
     }
-    
+
     private func performSearch(query: String) {
         guard query.count >= 2 else {
             searchResults = []
+            searchTask?.cancel()
             return
         }
-        
-        isSearching = true
-        
-        Task {
+
+        searchTask?.cancel()
+        searchTask = Task {
+            try? await Task.sleep(nanoseconds: 300_000_000) // 300ms debounce
+            guard !Task.isCancelled else { return }
+            isSearching = true
             let results = await huntStore.searchPokemon(query: query)
+            guard !Task.isCancelled else { return }
             await MainActor.run {
                 searchResults = results
                 isSearching = false
