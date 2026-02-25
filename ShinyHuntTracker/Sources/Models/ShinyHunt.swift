@@ -8,7 +8,17 @@ struct ShinyHunt: Identifiable, Codable, Equatable {
     var huntCount: Int
     let dateStarted: Date
     var completed: Bool
-    
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case pokemonName = "pokemon_name"
+        case game
+        case spriteURL = "sprite_url"
+        case huntCount = "hunt_count"
+        case dateStarted = "date_started"
+        case completed
+    }
+
     init(id: Int? = nil, pokemonName: String, game: String, spriteURL: String, huntCount: Int = 0, dateStarted: Date = Date(), completed: Bool = false) {
         self.id = id
         self.pokemonName = pokemonName
@@ -32,11 +42,11 @@ enum PokemonGame: String, CaseIterable, Identifiable {
     case swordShield = "Sword/Shield"
     case legendsArceus = "Legends: Arceus"
     case scarletViolet = "Scarlet/Violet"
-    
+
     var id: String { rawValue }
-    
+
     var displayName: String { rawValue }
-    
+
     var generation: Int {
         switch self {
         case .redBlue: return 1
@@ -56,4 +66,8 @@ struct PokemonSearchResult: Codable {
     let name: String
     let sprite: String
     let id: Int
+
+    var shinySprite: String {
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/\(id).png"
+    }
 }
